@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.jboss</groupId>
         <artifactId>jboss-parent</artifactId>
-        <version>50</version>
+        <version>55</version>
     </parent>
 
     <groupId>org.wildfly.prospero</groupId>
@@ -41,6 +41,7 @@
     </developers>
 
     <properties>
+        <jdk.min.version>17</jdk.min.version>
         <version.org.apache.maven.resolver>1.9.22</version.org.apache.maven.resolver>
         <version.org.apache.maven>3.9.9</version.org.apache.maven>
         <version.org.jboss.galleon>6.1.1.Final</version.org.jboss.galleon>
@@ -52,9 +53,8 @@
         <version.org.apache.maven.plugins.pmd>3.26.0</version.org.apache.maven.plugins.pmd>
         <version.org.wildfly.checkstyle-config>1.0.8.Final</version.org.wildfly.checkstyle-config>
 
-        <!-- Repository Deployment Settings -->
-        <nexus.repository.staging>wildfly-staging</nexus.repository.staging>
-        <nexus.staging.tag>prospero-metadata-${project.version}</nexus.staging.tag>
+        <!-- Publish release:perform artifacts through Maven Central, not JBoss Nexus. -->
+        <releaseProfiles>central-release</releaseProfiles>
     </properties>
 
     <dependencies>

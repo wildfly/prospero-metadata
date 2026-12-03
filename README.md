@@ -4,57 +4,36 @@ This project is part of [Prospero project](https://github.com/wildfly/prospero/)
 
 ## Building
 
-* JDK 11 or newer - check `java -version`
-* Maven 3.6.0 or newer - check `mvn -v`
+* JDK 17 or newer - check `java -version`
+* Maven 3.6.2 or newer - check `mvn -v`
 
 To build with your own Maven installation:
 
     mvn install
 
-## Release Procedure
+## Release
 
-Prior to releasing you should ensure you have your own GPG signing key set up, published to a key server and listed on [wildfly.org](https://www.wildfly.org/contributors/pgp/).
+Releases are published directly to Maven Central. Before releasing, make sure that:
 
-### Prepare the release
+* the `org.wildfly.prospero` namespace has been verified in the [Central Portal](https://central.sonatype.com/);
+* your Maven `settings.xml` has Central Portal user-token credentials under the `central` server ID; and
+* your GPG key is available for signing the release artifacts.
 
-Execute:
-
-```
-mvn release:prepare -Pjboss-release
-```
-
-### Perform the release
-
-Execute:
+From a clean checkout of `main`, prepare the release:
 
 ```
-mvn release:perform -Pjboss-release
+mvn release:prepare
 ```
 
-This will deploy the release to the `wildfly-staging` repository.
-
-Wait for 10 minutes then visit the Validation task for the [`wildfly-staging` repository in Nexus](https://repository.jboss.org/nexus/#browse/browse:wildfly-staging). If this task ran at least 10 minutes after the release was deployed check the latest results on the Settings tab and verify that at least one component was processed and that there were no errors. If the task has not run it can be manually kicked off using the Run button.
-
-e.g.
-
-> Processed X components.
-> - no errors were found.
-> - the deployment was a dry run (no actual publishing).
-
-If others are also deploying at the same time this count could be higher, the important check is that the scan was at least 10 minutes after it was deployed, 1 or more components were scanned and no errors specific to Remoting JMX are reported.
-
-### Complete the release
-
-If no issues are reported complete the release.
-
-Move the component to the releases repository:
+Then perform it:
 
 ```
-git checkout <tag of the release>
-mvn nxrm3:staging-move
+mvn release:perform
 ```
 
-Once this is done, the release will be pushed to the `releases` repository in Nexus and then to Maven Central.
+`release:perform` activates the `central-release` profile, signs the artifacts, and uploads them to Maven Central. Publication is requested automatically after the deployment has been validated. Monitor validation and publication on the [Central Portal deployments page](https://central.sonatype.com/publishing/deployments).
+
+After publication succeeds, use the GitHub UI to create the release notes from the new tag at [the repository tags page](https://github.com/wildfly/prospero-metadata/tags).
 
 ## License
 
