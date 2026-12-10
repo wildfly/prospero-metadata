@@ -48,9 +48,11 @@ import static org.wildfly.prospero.metadata.ProsperoMetadataUtils.README_FILE_NA
 
 public class ProsperoMetadataUtilsTest {
 
-    private static final Channel A_CHANNEL = new Channel("test-channel", null, null,
-            List.of(new Repository("test-repo", "http://test.te")),
-            new ChannelManifestCoordinate("foo", "bar"), null, null);
+    private static final Channel A_CHANNEL = new Channel.Builder()
+            .setName("test-channel")
+            .setRepositories(List.of(new Repository("test-repo", "http://test.te")))
+            .setManifestCoordinate(new ChannelManifestCoordinate("foo", "bar"))
+            .build();
     private static final ChannelManifest A_MANIFEST = new ChannelManifest("test-manifest", null, null, null);
     @Rule
     public TemporaryFolder temp = new TemporaryFolder();
@@ -153,12 +155,15 @@ public class ProsperoMetadataUtilsTest {
         Files.createDirectory(server.resolve(METADATA_DIR));
         Files.writeString(server.resolve(METADATA_DIR).resolve(PROVISIONING_RECORD_XML), "<provisioning>content</provisioning>");
 
-        final Channel channelNoName = new Channel(null, null, null,
-                List.of(new Repository("test-repo", "http://test.te")),
-                new ChannelManifestCoordinate("foo", "bar"), null, null);
-        final Channel channelZero = new Channel("channel-0", null, null,
-                List.of(new Repository("test-repo", "http://test.te")),
-                new ChannelManifestCoordinate("foo", "bar"), null, null);
+        final Channel channelNoName = new Channel.Builder()
+                .setRepositories(List.of(new Repository("test-repo", "http://test.te")))
+                .setManifestCoordinate(new ChannelManifestCoordinate("foo", "bar"))
+                .build();
+        final Channel channelZero = new Channel.Builder()
+                .setName("channel-0")
+                .setRepositories(List.of(new Repository("test-repo", "http://test.te")))
+                .setManifestCoordinate(new ChannelManifestCoordinate("foo", "bar"))
+                .build();
 
         ProsperoMetadataUtils.generate(server, List.of(channelNoName, channelZero), A_MANIFEST, null);
 

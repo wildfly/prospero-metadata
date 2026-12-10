@@ -51,6 +51,8 @@ import static org.mockito.Mockito.when;
 @RunWith(MockitoJUnitRunner.class)
 public class ManifestVersionResolverTest {
 
+    private static final List<Repository> REPOSITORIES = List.of(new Repository("test-repo", "http://test.te"));
+
     @Mock
     private VersionResolverFactory factory;
     @Mock
@@ -76,8 +78,7 @@ public class ManifestVersionResolverTest {
         when(mavenResolver.resolveChannelMetadata(any()))
                 .thenReturn(List.of(url));
 
-        final Channel channel = new Channel("test", "", null, Collections.emptyList(),
-                new ChannelManifestCoordinate("org.test", "test"), null, null);
+        final Channel channel = channelWithManifest(new ChannelManifestCoordinate("org.test", "test"));
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests())
@@ -103,8 +104,7 @@ public class ManifestVersionResolverTest {
         when(mavenResolver.resolveChannelMetadata(any()))
                 .thenReturn(List.of(url));
 
-        final Channel channel = new Channel("test", "", null, Collections.emptyList(),
-                new ChannelManifestCoordinate("org.test", "test"), null, null);
+        final Channel channel = channelWithManifest(new ChannelManifestCoordinate("org.test", "test"));
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests())
@@ -121,8 +121,7 @@ public class ManifestVersionResolverTest {
     public void getHardcodedVersionOfManifestIfPresent() throws Exception {
         final ManifestVersionResolver resolver = new ManifestVersionResolver(factory);
 
-        final Channel channel = new Channel("test", "", null, Collections.emptyList(),
-                new ChannelManifestCoordinate("org.test", "test", "1.0.0"), null, null);
+        final Channel channel = channelWithManifest(new ChannelManifestCoordinate("org.test", "test", "1.0.0"));
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests())
@@ -139,8 +138,7 @@ public class ManifestVersionResolverTest {
         when(mavenResolver.getAllVersions("org.test", "test", "yaml", "manifest"))
                 .thenReturn(Collections.emptySet());
 
-        final Channel channel = new Channel("test", "", null, Collections.emptyList(),
-                new ChannelManifestCoordinate("org.test", "test"), null, null);
+        final Channel channel = channelWithManifest(new ChannelManifestCoordinate("org.test", "test"));
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests())
@@ -163,8 +161,7 @@ public class ManifestVersionResolverTest {
         final File manifestFile = temp.newFile();
         final URL url = manifestFile.toURI().toURL();
         Files.writeString(manifestFile.toPath(), ChannelManifestMapper.toYaml(new ChannelManifest("test", null, null, Collections.emptyList())));
-        final Channel channel = new Channel("test", "", null, Collections.emptyList(),
-                new ChannelManifestCoordinate(url), null, null);
+        final Channel channel = channelWithManifest(new ChannelManifestCoordinate(url));
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests()).isEmpty();
@@ -184,8 +181,12 @@ public class ManifestVersionResolverTest {
     public void getListOfReposInOpenManifest() throws Exception {
         final ManifestVersionResolver resolver = new ManifestVersionResolver(factory);
 
-        final Channel channel = new Channel("test", "", null, List.of(new Repository("test-repo", "")),
-                null, null, Channel.NoStreamStrategy.LATEST);
+        final Channel channel = new Channel.Builder()
+                .setName("test")
+                .setDescription("")
+                .setRepositories(List.of(new Repository("test-repo", "")))
+                .setResolveStrategy(Channel.NoStreamStrategy.LATEST)
+                .build();
         final ManifestVersionRecord currentVersions = resolver.getCurrentVersions(List.of(channel));
 
         assertThat(currentVersions.getMavenManifests()).isEmpty();
@@ -216,9 +217,11 @@ public class ManifestVersionResolverTest {
         final URL url = manifestFile.toURI().toURL();
         final Channel channel1 = new Channel.Builder()
                 .setManifestCoordinate("group_a", "artifact_a", "1.0.0")
+                .addRepository("test-repo", "http://test.te")
                 .build();
         final Channel channel2 = new Channel.Builder()
                 .setManifestUrl(url)
+                .addRepository("test-repo", "http://test.te")
                 .build();
         final Channel channel3 = new Channel.Builder()
                 .setResolveStrategy(Channel.NoStreamStrategy.LATEST)
@@ -267,6 +270,15 @@ public class ManifestVersionResolverTest {
         assertThat(currentVersions.getMavenManifests())
                 .map(ManifestVersionRecord.MavenManifest::getDescription)
                 .containsExactly("Manifest 1");
+    }
+
+    private static Channel channelWithManifest(ChannelManifestCoordinate coordinate) {
+        return new Channel.Builder()
+                .setName("test")
+                .setDescription("")
+                .setRepositories(REPOSITORIES)
+                .setManifestCoordinate(coordinate)
+                .build();
     }
 
 }
